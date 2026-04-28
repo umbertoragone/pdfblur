@@ -25,7 +25,9 @@ Use `pdfblur` when you need to visually blur one page or an entire PDF and expor
 - C compiler (`cc`)
 - ImageMagick
   - `magick` preferred
-  - `convert` supported as fallback
+  - `convert` and `identify` supported as fallback
+- Ghostscript or another ImageMagick PDF delegate, depending on your platform/package
+- POSIX-like shell environment (`sh`, `rm`, `/tmp`)
 
 ## Install ImageMagick
 
@@ -34,25 +36,32 @@ Ubuntu / Debian:
 
 ```sh
 sudo apt update
-sudo apt install imagemagick
+sudo apt install build-essential imagemagick ghostscript
+```
+
+Raspberry Pi OS:
+
+```sh
+sudo apt update
+sudo apt install build-essential imagemagick ghostscript
 ```
 
 Fedora:
 
 ```sh
-sudo dnf install ImageMagick
+sudo dnf install ImageMagick ghostscript
 ```
 
 Arch Linux:
 
 ```sh
-sudo pacman -S imagemagick
+sudo pacman -S imagemagick ghostscript
 ```
 
 macOS with Homebrew:
 
 ```sh
-brew install imagemagick
+brew install imagemagick ghostscript
 ```
 
 ## Build
@@ -85,7 +94,7 @@ make uninstall
 - `-v`, `--version` Show version
 - `--page N` Blur only page `N` of input PDF, with `1` as first page
 - `--dpi N` Rasterize at `N` DPI
-- `--blur N` Apply blur radius `N`
+- `--blur N` Apply blur radius `N` from `0` to `512`
 - `--png PATH` Export blurred PNG too
 - `--debug` Print debug diagnostics and shell commands
 
@@ -147,7 +156,7 @@ Show version:
 
 - `--png output.png` with a single page writes exactly `output.png`
 - `--png output.png` with multiple pages writes numbered files like `output-001.png`, `output-002.png`, ...
-- PDF output is still written normally
+- PDF output is written before optional PNG export, so a PNG export failure does not prevent PDF creation
 
 ## Normal Output
 
@@ -176,14 +185,16 @@ Please note:
 Common failures:
 
 - invalid `--dpi`, `--blur`, or `--page` values exit with an error
+- unknown options exit with an error
 - `--page` outside document page range exits with an error
 - missing ImageMagick prints a clear install message
 - unreadable or invalid PDFs fail during page counting or rasterization
+- ImageMagick PDF delegate or policy problems fail during page counting or rasterization
 
 Examples:
 
 ```text
-ImageMagick is not installed. Install `magick` or `convert` and try again.
+ImageMagick is not installed. Install `magick` or both `convert` and `identify`, then try again.
 ```
 
 ```text
@@ -201,6 +212,7 @@ ImageMagick is not installed. Install `magick` or `convert` and try again.
 
 - Page numbering for `--page` is 1-based
 - `--blur 0` is allowed and disables blur
+- `--blur` must be between `0` and `512`
 - `--dpi` must be greater than `0`
 - Tool rasterizes PDF pages, so output is image-based PDF, not vector PDF
 - PNG export uses the same blurred raster pages used for PDF output

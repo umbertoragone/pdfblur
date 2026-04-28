@@ -1,7 +1,8 @@
 # Makefile for pdfblur
 
 CC      = cc
-CFLAGS  = -O2 -Wall -Wextra -std=c99 -DVERSION=\"0.1.0\"
+VERSION = 0.2.0
+CFLAGS  = -O2 -Wall -Wextra -std=c99 -DVERSION=\"$(VERSION)\"
 LDFLAGS = -lm
 
 TARGET  = pdfblur
